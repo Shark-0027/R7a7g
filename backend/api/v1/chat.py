@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+import json
 
 from database import get_db
 from models.schemas import ApiResponse
@@ -34,11 +35,11 @@ async def ask_question(
             prompt_template=prompt_template,
         ):
             if "token" in chunk:
-                yield f"data: {chunk}\n\n"
+                yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
             elif "done" in chunk:
-                yield f"data: {chunk}\n\n"
+                yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
             elif "error" in chunk:
-                yield f"data: {chunk}\n\n"
+                yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
 
     return StreamingResponse(
         event_generator(),

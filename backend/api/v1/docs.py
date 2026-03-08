@@ -225,6 +225,7 @@ async def upload_documents(
         doc_ids.append(doc.id)
 
         # Queue background task
+        logger.info(f"Queueing background task for document {doc.id}, kb_id={kb_id}, file_path={file_path}")
         background_tasks.add_task(
             process_document,
             doc.id,

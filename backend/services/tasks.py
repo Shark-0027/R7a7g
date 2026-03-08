@@ -36,13 +36,15 @@ async def process_document(
         FileUploadError: If file loading fails
         VectorStoreError: If vector storage fails
     """
+    logger.info(f"=== START process_document: doc_id={doc_id}, kb_id={kb_id}, file_path={file_path}, doc_type={doc_type} ===")
+
     sqlite_repo = SQLiteRepository(db)
     chroma_repo = ChromaRepository(persist_directory=settings.CHROMA_PERSIST_DIR)
 
     try:
         # Update status to processing
         sqlite_repo.update_document_status(doc_id, "processing")
-        logger.info(f"Processing document {doc_id}")
+        logger.info(f"Document {doc_id} status updated to: processing")
 
         # Load document based on type
         texts = []
@@ -86,9 +88,11 @@ async def process_document(
 
         # Get embedding model from knowledge base config
         kb = sqlite_repo.get_kb(kb_id)
+        logger.info(f"Got KB config: embedding_model={kb.embedding_model}")
         embedding_model = EmbeddingFactory.create(kb.embedding_model, settings.OPENAI_API_KEY)
 
         # Chunk and embed
+        logger.info(f"Chunking {len(texts)} text(s)...")
         all_chunks = []
         all_metadatas = []
         all_ids = []
@@ -102,6 +106,8 @@ async def process_document(
                 all_metadatas.append(chunk.metadata)
                 all_ids.append(f"{doc_id}_{len(all_ids)}")
 
+        logger.info(f"Generated {len(all_chunks)} chunks, adding to vector store...")
+
         # Add to vector store
         try:
             chroma_repo.add_documents(
@@ -111,15 +117,16 @@ async def process_document(
                 ids=all_ids,
                 embedding_model=embedding_model,
             )
+            logger.info(f"Documents added to vector store successfully")
         except Exception as e:
             logger.error(f"Failed to add documents to vector store: {e}")
             raise VectorStoreError(f"Failed to vectorize document: {str(e)}")
 
         # Update status to completed
         sqlite_repo.update_document_status(doc_id, "completed")
-        logger.info(f"Document {doc_id} processed successfully")
+        logger.info(f"=== DONE process_document: doc_id={doc_id} completed successfully ===")
 
     except Exception as e:
-        logger.error(f"Failed to process document {doc_id}: {e}")
+        logger.error(f"=== ERROR process_document: doc_id={doc_id} failed: {e} ===")
         sqlite_repo.update_document_status(doc_id, "failed", str(e))
         raise FileUploadError(f"Failed to process document: {str(e)}")
