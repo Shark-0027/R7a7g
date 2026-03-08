@@ -46,17 +46,20 @@ export default function CreateKbModal({ onClose }: CreateKbModalProps) {
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+      className="fixed inset-0 flex items-center justify-center z-50"
+      style={{ background: 'rgba(0, 0, 0, 0.4)' }}
       onClick={handleOverlayClick}
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
-      <div className="glass-card p-6 w-full max-w-md">
-        <h2 className="text-xl font-semibold text-white mb-4">创建知识库</h2>
+      <div className="card p-6 w-full max-w-md">
+        <h2 className="text-lg font-semibold mb-4" style={{ color: '#0a0a0a' }}>
+          创建知识库
+        </h2>
 
         <form onSubmit={handleSubmit}>
           {/* KB Name */}
           <div className="mb-4">
-            <label className="block text-white/80 mb-2 text-sm">
+            <label className="block text-sm mb-2" style={{ color: '#8a8a8a' }}>
               知识库名称
             </label>
             <input
@@ -64,20 +67,20 @@ export default function CreateKbModal({ onClose }: CreateKbModalProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="输入知识库名称"
-              className="glass-input"
+              className="input"
               required
             />
           </div>
 
           {/* Embedding Model */}
           <div className="mb-4">
-            <label className="block text-white/80 mb-2 text-sm">
+            <label className="block text-sm mb-2" style={{ color: '#8a8a8a' }}>
               Embedding 模型
             </label>
             <select
               value={embeddingModel}
               onChange={(e) => setEmbeddingModel(e.target.value)}
-              className="glass-input"
+              className="select"
               required
             >
               <option value="">选择模型</option>
@@ -87,7 +90,7 @@ export default function CreateKbModal({ onClose }: CreateKbModalProps) {
                 </option>
               ))}
             </select>
-            <p className="text-yellow-400 text-xs mt-2">
+            <p className="text-xs mt-2" style={{ color: '#e8365d' }}>
               ⚠️ 选择后不可更改，请谨慎选择
             </p>
           </div>
@@ -97,14 +100,14 @@ export default function CreateKbModal({ onClose }: CreateKbModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 glass-btn"
+              className="flex-1 btn-secondary"
               disabled={isSubmitting}
             >
               取消
             </button>
             <button
               type="submit"
-              className="flex-1 glass-btn bg-white/30"
+              className="flex-1 btn-primary"
               disabled={isSubmitting || !name.trim() || !embeddingModel}
             >
               {isSubmitting ? '创建中...' : '创建'}

@@ -42,73 +42,77 @@ export default function KnowledgeBasePage() {
   };
 
   const getEmbeddingName = (embeddingId: string) => {
-    // 从 embedding ID 提取简洁名称
     if (embeddingId.includes('bge-m3')) return 'BGE M3';
     if (embeddingId.includes('bge-large-zh')) return 'BGE Large';
     return embeddingId.split('/').pop() || embeddingId;
   };
 
   return (
-    <div className="p-8">
+    <div className="p-8" style={{ background: '#f5f4f0', minHeight: '100vh' }}>
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold text-white">知识库管理</h1>
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="glass-btn"
-        >
+        <h1 className="text-2xl font-semibold" style={{ color: '#0a0a0a' }}>
+          知识库管理
+        </h1>
+        <button onClick={() => setShowCreateModal(true)} className="btn-primary">
           + 新建知识库
         </button>
       </div>
 
       {/* Knowledge Base Grid */}
       {knowledgeBases.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-white/60">
-          <p className="text-lg mb-2">暂无知识库</p>
-          <p className="text-sm text-white/40 mb-4">
+        <div className="flex flex-col items-center justify-center py-20">
+          <p className="text-lg mb-2" style={{ color: '#8a8a8a' }}>
+            暂无知识库
+          </p>
+          <p className="text-sm mb-4" style={{ color: '#8a8a8a' }}>
             点击右上角按钮创建一个新的知识库
           </p>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="glass-btn"
-          >
+          <button onClick={() => setShowCreateModal(true)} className="btn-primary">
             + 新建知识库
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-4">
           {knowledgeBases.map((kb) => (
-            <div
-              key={kb.id}
-              className="glass-card p-4 flex flex-col"
-            >
+            <div key={kb.id} className="card p-4 flex flex-col">
               {/* KB Info */}
               <div className="flex-1">
-                <h3 className="text-lg font-medium text-white mb-2 truncate">
+                <h3 className="text-lg font-medium truncate" style={{ color: '#1a1a1a' }}>
                   {kb.name}
                 </h3>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="text-xs px-2 py-1 bg-white/20 rounded text-white/80">
+                  <span
+                    className="badge badge-accent"
+                  >
                     {getEmbeddingName(kb.embedding_model)}
                   </span>
                 </div>
-                <p className="text-xs text-white/50">
+                <p className="text-xs" style={{ color: '#8a8a8a' }}>
                   创建于: {formatDate(kb.created_at)}
                 </p>
               </div>
 
               {/* Actions */}
-              <div className="flex gap-2 mt-4 pt-4 border-t border-white/10">
+              <div className="flex gap-2 mt-4 pt-4" style={{ borderTop: '1px solid #ebebeb' }}>
                 <button
                   onClick={() => handleEnterChat(kb.id)}
-                  className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg bg-white/20 text-white hover:bg-white/30 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition-colors"
+                  style={{
+                    background: '#f5f5f5',
+                    color: '#1a1a1a',
+                  }}
                 >
                   <MessageCircle size={16} />
                   进入聊天
                 </button>
                 <button
                   onClick={() => handleDelete(kb.id, kb.name)}
-                  className="flex items-center justify-center gap-1 py-2 px-3 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/30 transition-colors"
+                  className="flex items-center justify-center gap-1 py-2 px-3 rounded-lg transition-colors"
+                  style={{
+                    background: '#fef2f2',
+                    color: '#ef4444',
+                  }}
                 >
                   <Trash2 size={16} />
                 </button>

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAppStore } from '../store/appStore';
 import CreateKbModal from './CreateKbModal';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const location = useLocation();
   const {
     knowledgeBases,
     currentKbId,
@@ -19,17 +20,29 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }, [fetchAvailableModels, fetchKnowledgeBases]);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen" style={{ background: '#f5f4f0' }}>
       {/* Sidebar */}
-      <aside className="w-[280px] h-screen overflow-y-auto p-4 glass-card rounded-none border-y-0 border-l-0">
+      <aside
+        className="h-screen overflow-y-auto flex flex-col"
+        style={{
+          width: '224px',
+          background: '#ffffff',
+          borderRight: '1px solid #e8e8e8',
+        }}
+      >
         {/* Logo */}
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-white">🧠 RAG KB</h1>
+        <div className="p-4 border-b flex justify-center" style={{ borderColor: '#ebebeb' }}>
+          <h1 className="text-lg font-semibold" style={{ color: '#0a0a0a' }}>
+            R7A7G
+          </h1>
         </div>
 
         {/* Knowledge Base List */}
-        <div className="mb-4">
-          <h2 className="text-sm text-white/60 mb-2 uppercase tracking-wide">
+        <div className="flex-1 p-4">
+          <h2
+            className="text-xs font-medium mb-2 uppercase tracking-wide"
+            style={{ color: '#8a8a8a' }}
+          >
             知识库
           </h2>
           <div className="space-y-1">
@@ -37,45 +50,60 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <button
                 key={kb.id}
                 onClick={() => setKbId(kb.id)}
-                className={`w-full text-left px-3 py-2 rounded-lg transition-all ${
-                  currentKbId === kb.id
-                    ? 'bg-white/30 text-white'
-                    : 'text-white/70 hover:bg-white/10 hover:text-white'
-                }`}
+                className="w-full text-left px-3 py-2 rounded-lg transition-all text-sm"
+                style={{
+                  background: currentKbId === kb.id ? '#fde8ec' : 'transparent',
+                  color: currentKbId === kb.id ? '#e8365d' : '#1a1a1a',
+                  fontWeight: currentKbId === kb.id ? '600' : '400',
+                }}
               >
                 <div className="truncate">{kb.name}</div>
-                <div className="text-xs text-white/50 truncate">
-                  {kb.embedding_model}
+                <div
+                  className="text-xs truncate"
+                  style={{ color: currentKbId === kb.id ? '#e8365d' : '#8a8a8a' }}
+                >
+                  {kb.embedding_model.split('/').pop()}
                 </div>
               </button>
             ))}
           </div>
+
+          {/* Create New KB Button */}
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="w-full mt-4 btn-secondary"
+          >
+            + 新建知识库
+          </button>
         </div>
 
-        {/* Create New KB Button */}
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="w-full glass-btn mb-6"
-        >
-          + 新建知识库
-        </button>
-
         {/* Bottom Navigation */}
-        <div className="absolute bottom-4 left-4 w-[252px]">
-          <nav className="flex gap-2">
-            <Link
-              to="/"
-              className="flex-1 text-center py-2 rounded-lg text-white/70 hover:bg-white/10 hover:text-white transition-all"
-            >
-              💬 聊天
-            </Link>
-            <Link
-              to="/kb"
-              className="flex-1 text-center py-2 rounded-lg text-white/70 hover:bg-white/10 hover:text-white transition-all"
-            >
-              📚 知识库
-            </Link>
-          </nav>
+        <div
+          className="p-4 border-t flex gap-2"
+          style={{ borderColor: '#ebebeb' }}
+        >
+          <Link
+            to="/"
+            className="flex-1 text-center py-2 rounded-lg text-sm transition-all"
+            style={{
+              background: location.pathname === '/' ? '#f5f5f5' : 'transparent',
+              color: location.pathname === '/' ? '#e8365d' : '#8a8a8a',
+              fontWeight: location.pathname === '/' ? '600' : '400',
+            }}
+          >
+            聊天
+          </Link>
+          <Link
+            to="/kb"
+            className="flex-1 text-center py-2 rounded-lg text-sm transition-all"
+            style={{
+              background: location.pathname === '/kb' ? '#f5f5f5' : 'transparent',
+              color: location.pathname === '/kb' ? '#e8365d' : '#8a8a8a',
+              fontWeight: location.pathname === '/kb' ? '600' : '400',
+            }}
+          >
+            知识库
+          </Link>
         </div>
       </aside>
 

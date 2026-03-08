@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -91,8 +91,10 @@ export default function ChatInterface({ kbId }: ChatInterfaceProps) {
 
   if (!kbId) {
     return (
-      <div className="flex items-center justify-center h-full text-white/60">
-        请先选择或创建一个知识库
+      <div className="flex items-center justify-center h-full">
+        <div className="card p-8 text-center">
+          <p style={{ color: '#8a8a8a' }}>← 请先从左侧选择或创建知识库</p>
+        </div>
       </div>
     );
   }
@@ -100,11 +102,15 @@ export default function ChatInterface({ kbId }: ChatInterfaceProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4">
         {messages.length === 0 && (
-          <div className="text-center text-white/60 mt-20">
-            <p className="text-lg">💬 开始聊天</p>
-            <p className="text-sm">基于知识库内容回答问题</p>
+          <div className="text-center mt-20">
+            <p className="text-lg" style={{ color: '#1a1a1a' }}>
+              开始聊天
+            </p>
+            <p className="text-sm" style={{ color: '#8a8a8a' }}>
+              基于知识库内容回答问题
+            </p>
           </div>
         )}
 
@@ -114,11 +120,11 @@ export default function ChatInterface({ kbId }: ChatInterfaceProps) {
             className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-[80%] glass-card p-3 ${
-                msg.role === 'user'
-                  ? 'bg-white/20 text-white'
-                  : 'text-white/90'
-              }`}
+              className="card p-4 max-w-[80%]"
+              style={{
+                background: msg.role === 'user' ? '#0a0a0a' : '#ffffff',
+                color: msg.role === 'user' ? '#ffffff' : '#1a1a1a',
+              }}
             >
               {msg.role === 'user' ? (
                 <div className="whitespace-pre-wrap">{msg.content}</div>
@@ -129,9 +135,7 @@ export default function ChatInterface({ kbId }: ChatInterfaceProps) {
                       remarkPlugins={[remarkGfm]}
                       components={{
                         code({ className, children, ...props }) {
-                          const match = /language-(\w+)/.exec(
-                            className || ''
-                          );
+                          const match = /language-(\w+)/.exec(className || '');
                           const inline = !match;
                           return !inline ? (
                             <SyntaxHighlighter
@@ -171,21 +175,24 @@ export default function ChatInterface({ kbId }: ChatInterfaceProps) {
       </div>
 
       {/* Input */}
-      <div className="p-4 border-t border-white/10">
-        <div className="flex gap-2">
+      <div
+        className="p-4 border-t"
+        style={{ borderColor: '#ebebeb', background: '#ffffff' }}
+      >
+        <div className="flex gap-2 max-w-4xl mx-auto">
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="输入问题... (Enter 发送, Shift+Enter 换行)"
-            className="glass-input flex-1 min-h-[44px] max-h-32 resize-none"
+            className="input flex-1 min-h-[44px] max-h-32 resize-none"
             rows={1}
             disabled={isStreaming}
           />
           <button
             onClick={handleSend}
             disabled={!input.trim() || isStreaming}
-            className="glass-btn px-6 disabled:opacity-50"
+            className="btn-primary"
           >
             {isStreaming ? '...' : '发送'}
           </button>
@@ -205,29 +212,31 @@ function SourcesSection({
   if (!sources || sources.length === 0) return null;
 
   return (
-    <div className="mt-3 pt-3 border-t border-white/10">
+    <div className="mt-4 pt-3 border-t" style={{ borderColor: '#ebebeb' }}>
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="text-xs text-white/60 hover:text-white flex items-center gap-1"
+        className="text-sm flex items-center gap-1"
+        style={{ color: '#8a8a8a' }}
       >
-        📎 参考资料 ({sources.length})
+        参考资料 ({sources.length})
         <span className="text-xs">{isExpanded ? '▼' : '▶'}</span>
       </button>
 
       {isExpanded && (
-        <div className="mt-2 space-y-2">
+        <div className="mt-3 space-y-2">
           {sources.map((source, idx) => (
             <div
               key={idx}
-              className="text-xs bg-white/5 rounded p-2"
+              className="p-3 rounded-lg"
+              style={{ background: '#f7f7f7' }}
             >
-              <div className="text-white/80 font-medium">
+              <div style={{ color: '#1a1a1a', fontWeight: 500 }}>
                 {source.doc_name}
               </div>
-              <div className="text-white/60 mt-1 line-clamp-3">
+              <div className="text-sm mt-1 line-clamp-3" style={{ color: '#8a8a8a' }}>
                 {source.chunk_text}
               </div>
-              <div className="text-white/40 text-xs mt-1">
+              <div className="text-xs mt-1" style={{ color: '#8a8a8a' }}>
                 相似度: {(source.similarity * 100).toFixed(1)}%
               </div>
             </div>

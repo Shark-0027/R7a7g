@@ -44,7 +44,7 @@ export default function UploadZone({ kbId }: UploadZoneProps) {
           }
 
           const result = await response.json();
-          const docId = result.data?.doc_id;
+          const docId = result.data?.[0];
 
           updateFile(fileId, {
             status: 'processing',
@@ -72,21 +72,17 @@ export default function UploadZone({ kbId }: UploadZoneProps) {
     kbId: string,
     docId: string
   ) => {
-    console.log('[Poll] Starting for docId:', docId);
     // eslint-disable-next-line no-constant-condition
     while (true) {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       try {
         const status = await kbApi.getDocumentStatus(kbId, docId);
-        console.log('[Poll] Status for', docId, ':', status.status);
 
         if (status.status === 'completed') {
-          console.log('[Poll] Completed for', docId);
           updateFile(fileId, { status: 'completed' });
           break;
         } else if (status.status === 'failed') {
-          console.log('[Poll] Failed for', docId, ':', status.error_message);
           updateFile(fileId, {
             status: 'failed',
             error: status.error_message || 'Processing failed',
@@ -94,7 +90,7 @@ export default function UploadZone({ kbId }: UploadZoneProps) {
           break;
         }
       } catch (error) {
-        console.error('[Poll] Failed to poll status:', error);
+        console.error('Failed to poll status:', error);
       }
     }
   };
@@ -142,11 +138,11 @@ export default function UploadZone({ kbId }: UploadZoneProps) {
   const kbFiles = files;
 
   const statusColors: Record<UploadingFile['status'], string> = {
-    pending: 'bg-gray-500',
-    uploading: 'bg-blue-500',
-    processing: 'bg-yellow-500',
-    completed: 'bg-green-500',
-    failed: 'bg-red-500',
+    pending: '#8a8a8a',
+    uploading: '#3b82f6',
+    processing: '#f59e0b',
+    completed: '#22c55e',
+    failed: '#ef4444',
   };
 
   const statusLabels: Record<UploadingFile['status'], string> = {
@@ -158,18 +154,19 @@ export default function UploadZone({ kbId }: UploadZoneProps) {
   };
 
   return (
-    <div className="glass-card p-4">
+    <div className="card p-4">
       {/* Tabs */}
       <div className="flex gap-2 mb-4">
         {(['file', 'web', 'github'] as TabType[]).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded-lg text-sm transition-all ${
-              activeTab === tab
-                ? 'bg-white/30 text-white'
-                : 'text-white/60 hover:bg-white/10'
-            }`}
+            className="px-3 py-1.5 rounded-lg text-sm transition-all"
+            style={{
+              background: activeTab === tab ? '#f5f5f5' : 'transparent',
+              color: activeTab === tab ? '#1a1a1a' : '#8a8a8a',
+              fontWeight: activeTab === tab ? '500' : '400',
+            }}
           >
             {tab === 'file' && '📁 本地文件'}
             {tab === 'web' && '🌐 网页URL'}
@@ -183,19 +180,17 @@ export default function UploadZone({ kbId }: UploadZoneProps) {
         <div>
           <div
             {...getRootProps()}
-            className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all ${
-              isDragActive
-                ? 'border-white/60 bg-white/10'
-                : 'border-white/30 hover:border-white/50'
-            }`}
+            className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-all"
+            style={{
+              borderColor: isDragActive ? '#e8365d' : '#e0e0e0',
+              background: isDragActive ? '#fde8ec' : '#f7f7f7',
+            }}
           >
             <input {...getInputProps()} />
-            <p className="text-white/70">
-              {isDragActive
-                ? '拖放文件到这里...'
-                : '拖放文件或点击选择文件'}
+            <p style={{ color: '#8a8a8a' }}>
+              {isDragActive ? '拖放文件到这里...' : '拖放文件或点击选择文件'}
             </p>
-            <p className="text-white/40 text-sm mt-2">
+            <p className="text-sm mt-1" style={{ color: '#8a8a8a' }}>
               支持 PDF, DOCX, MD 格式
             </p>
           </div>
@@ -206,33 +201,42 @@ export default function UploadZone({ kbId }: UploadZoneProps) {
               {kbFiles.map((file) => (
                 <div
                   key={file.id}
-                  className="flex items-center gap-3 bg-white/5 rounded-lg p-3"
+                  className="flex items-center gap-3 p-3 rounded-lg"
+                  style={{ background: '#f7f7f7' }}
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="text-white text-sm truncate">
+                    <div className="text-sm truncate" style={{ color: '#1a1a1a' }}>
                       {file.file.name}
                     </div>
-                    <div className="text-white/40 text-xs">
+                    <div className="text-xs" style={{ color: '#8a8a8a' }}>
                       {(file.file.size / 1024).toFixed(1)} KB
                     </div>
                     {/* Progress bar */}
                     {file.status === 'uploading' && (
-                      <div className="mt-1 h-1 bg-white/10 rounded overflow-hidden">
+                      <div className="mt-1 h-1 rounded overflow-hidden" style={{ background: '#e0e0e0' }}>
                         <div
-                          className="h-full bg-blue-500 transition-all"
-                          style={{ width: `${file.progress}%` }}
+                          className="h-full transition-all"
+                          style={{
+                            width: `${file.progress}%`,
+                            background: statusColors[file.status],
+                          }}
                         />
                       </div>
                     )}
                   </div>
                   <span
-                    className={`text-xs px-2 py-1 rounded ${statusColors[file.status]} text-white`}
+                    className="text-xs px-2 py-1 rounded"
+                    style={{
+                      background: statusColors[file.status] + '20',
+                      color: statusColors[file.status],
+                    }}
                   >
                     {statusLabels[file.status]}
                   </span>
                   <button
                     onClick={() => removeFile(file.id)}
-                    className="text-white/40 hover:text-white"
+                    className="text-sm"
+                    style={{ color: '#8a8a8a' }}
                   >
                     ✕
                   </button>
@@ -251,12 +255,12 @@ export default function UploadZone({ kbId }: UploadZoneProps) {
             value={webUrl}
             onChange={(e) => setWebUrl(e.target.value)}
             placeholder="输入网页 URL"
-            className="glass-input mb-3"
+            className="input mb-3"
           />
           <button
             onClick={handleWebFetch}
             disabled={isLoading || !webUrl.trim()}
-            className="glass-btn w-full disabled:opacity-50"
+            className="btn-primary w-full"
           >
             {isLoading ? '抓取中...' : '抓取网页'}
           </button>
@@ -271,19 +275,19 @@ export default function UploadZone({ kbId }: UploadZoneProps) {
             value={githubUrl}
             onChange={(e) => setGithubUrl(e.target.value)}
             placeholder="输入 GitHub 仓库 URL"
-            className="glass-input mb-3"
+            className="input mb-3"
           />
           <input
             type="text"
             value={githubBranch}
             onChange={(e) => setGithubBranch(e.target.value)}
             placeholder="分支 (默认: main)"
-            className="glass-input mb-3"
+            className="input mb-3"
           />
           <button
             onClick={handleGithubFetch}
             disabled={isLoading || !githubUrl.trim()}
-            className="glass-btn w-full disabled:opacity-50"
+            className="btn-primary w-full"
           >
             {isLoading ? '抓取中...' : '抓取仓库'}
           </button>
