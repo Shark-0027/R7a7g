@@ -35,7 +35,7 @@ class ChromaRepository:
         texts: List[str],
         metadatas: List[Dict[str, Any]] | None = None,
         ids: List[str] | None = None,
-        embedding_fn=None,
+        embedding_model=None,
     ) -> None:
         """Add documents to the collection."""
         collection = self.get_or_create_collection(kb_id)
@@ -46,8 +46,8 @@ class ChromaRepository:
 
         # Use embeddings if provided, otherwise Chroma will use default
         embeddings = None
-        if embedding_fn:
-            embeddings = embedding_fn(texts)
+        if embedding_model:
+            embeddings = embedding_model.embed_documents(texts)
 
         collection.add(
             documents=texts,
@@ -62,21 +62,24 @@ class ChromaRepository:
         kb_id: str,
         query_texts: List[str],
         n_results: int = 5,
-        embedding_fn=None,
+        embedding_model=None,
     ) -> Dict[str, Any]:
         """Query the collection."""
         collection = self.get_or_create_collection(kb_id)
 
-        # Use embeddings if provided
-        embeddings = None
-        if embedding_fn:
-            embeddings = embedding_fn(query_texts)
-
-        results = collection.query(
-            query_texts=query_texts,
-            n_results=n_results,
-            query_embeddings=embeddings,
-        )
+        if embedding_model and query_texts:
+            # Use embedding model to vectorize query, then use query_embeddings
+            query_vector = embedding_model.embed_query(query_texts[0])
+            results = collection.query(
+                query_embeddings=[query_vector],
+                n_results=n_results,
+            )
+        else:
+            # Let Chroma handle it directly
+            results = collection.query(
+                query_texts=query_texts,
+                n_results=n_results,
+            )
         return results
 
     def delete_collection(self, kb_id: str) -> None:

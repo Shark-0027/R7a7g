@@ -84,13 +84,9 @@ async def process_document(
                 content = f.read()
             texts.append(content)
 
-        # Get embedding model
+        # Get embedding model from knowledge base config
         kb = sqlite_repo.get_kb(kb_id)
-        try:
-            embedding_fn = EmbeddingFactory.create(kb.embedding_model, settings.OPENAI_API_KEY)
-        except Exception as e:
-            logger.warning(f"Failed to create embedding, using default: {e}")
-            embedding_fn = EmbeddingFactory.create("text-embedding-3-small", settings.OPENAI_API_KEY)
+        embedding_model = EmbeddingFactory.create(kb.embedding_model, settings.OPENAI_API_KEY)
 
         # Chunk and embed
         all_chunks = []
@@ -113,7 +109,7 @@ async def process_document(
                 texts=all_chunks,
                 metadatas=all_metadatas,
                 ids=all_ids,
-                embedding_fn=embedding_fn,
+                embedding_model=embedding_model,
             )
         except Exception as e:
             logger.error(f"Failed to add documents to vector store: {e}")

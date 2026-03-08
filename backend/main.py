@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from core.exceptions import global_exception_handler
 from core.logger import logger
 from database import init_db
+from api.v1 import docs, chat, models, prompts
 
 
 @asynccontextmanager
@@ -37,6 +38,12 @@ app.add_middleware(
 
 # Register global exception handler
 app.add_exception_handler(Exception, global_exception_handler)
+
+# Register routers
+app.include_router(docs.router, prefix="/api/v1")
+app.include_router(chat.router, prefix="/api/v1")
+app.include_router(models.router, prefix="/api/v1")
+app.include_router(prompts.router, prefix="/api/v1")
 
 
 @app.get("/health")

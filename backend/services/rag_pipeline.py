@@ -43,25 +43,18 @@ class RAGPipelineService:
             kb = sqlite_repo.get_kb(kb_id)
             top_k = top_k or kb.default_top_k
 
-            # Get embedding model
-            try:
-                embedding_fn = EmbeddingFactory.create(
-                    kb.embedding_model,
-                    settings.OPENAI_API_KEY,
-                )
-            except Exception as e:
-                logger.warning(f"Failed to create embedding, using default: {e}")
-                embedding_fn = EmbeddingFactory.create(
-                    "text-embedding-3-small",
-                    settings.OPENAI_API_KEY,
-                )
+            # Get embedding model from knowledge base config
+            embedding_model = EmbeddingFactory.create(
+                kb.embedding_model,
+                settings.OPENAI_API_KEY,
+            )
 
             # Retrieve relevant documents
             results = self.chroma_repo.query(
                 kb_id=kb_id,
                 query_texts=[question],
                 n_results=top_k,
-                embedding_fn=embedding_fn,
+                embedding_model=embedding_model,
             )
 
             # Extract context

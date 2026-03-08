@@ -4,6 +4,8 @@ from typing import Any, List
 from langchain.chat_models.base import BaseChatModel
 from langchain.embeddings.base import Embeddings
 
+from config import settings
+
 # Try importing OpenAI components
 try:
     from langchain_openai import ChatOpenAI, OpenAIEmbeddings
@@ -46,12 +48,17 @@ class OpenAILLMAdapter(BaseLLMAdapter):
         if ChatOpenAI is None:
             raise ImportError("langchain_openai is not installed")
 
-        return ChatOpenAI(
-            model=model_id,
-            api_key=api_key,
-            streaming=True,
+        # Add base_url if configured (for OpenAI-compatible services like SiliconFlow)
+        params = {
+            "model": model_id,
+            "api_key": api_key,
+            "streaming": True,
             **kwargs,
-        )
+        }
+        if settings.OPENAI_BASE_URL:
+            params["base_url"] = settings.OPENAI_BASE_URL
+
+        return ChatOpenAI(**params)
 
 
 class OpenAIEmbeddingAdapter(BaseEmbeddingAdapter):
@@ -61,11 +68,16 @@ class OpenAIEmbeddingAdapter(BaseEmbeddingAdapter):
         if OpenAIEmbeddings is None:
             raise ImportError("langchain_openai is not installed")
 
-        return OpenAIEmbeddings(
-            model=model_id,
-            api_key=api_key,
+        # Add base_url if configured (for OpenAI-compatible services like SiliconFlow)
+        params = {
+            "model": model_id,
+            "api_key": api_key,
             **kwargs,
-        )
+        }
+        if settings.OPENAI_BASE_URL:
+            params["base_url"] = settings.OPENAI_BASE_URL
+
+        return OpenAIEmbeddings(**params)
 
 
 class SentenceTransformerEmbeddingAdapter(BaseEmbeddingAdapter):

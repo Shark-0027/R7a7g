@@ -8,17 +8,16 @@ from core.adapters import (
 from core.exceptions import ModelNotSupported
 
 
-# Supported LLM models
+# Supported LLM models (SiliconFlow)
 SUPPORTED_LLMS = [
-    {"id": "gpt-4o", "name": "GPT-4o", "provider": "openai"},
-    {"id": "gpt-4o-mini", "name": "GPT-4o Mini", "provider": "openai"},
-    {"id": "gpt-3.5-turbo", "name": "GPT-3.5 Turbo", "provider": "openai"},
+    {"id": "Qwen/Qwen2.5-7B-Instruct", "name": "Qwen2.5 7B", "provider": "siliconflow"},
+    {"id": "deepseek-ai/DeepSeek-V3", "name": "DeepSeek V3", "provider": "siliconflow"},
 ]
 
-# Supported embedding models
+# Supported embedding models (SiliconFlow)
 SUPPORTED_EMBEDDINGS = [
-    {"id": "text-embedding-3-small", "name": "OpenAI Embedding Small", "provider": "openai"},
-    {"id": "text-embedding-3-large", "name": "OpenAI Embedding Large", "provider": "openai"},
+    {"id": "BAAI/bge-m3", "name": "BGE M3", "provider": "siliconflow"},
+    {"id": "BAAI/bge-large-zh-v1.5", "name": "BGE Large ZH", "provider": "siliconflow"},
 ]
 
 
@@ -27,6 +26,7 @@ class LLMFactory:
 
     _adapters = {
         "openai": OpenAILLMAdapter(),
+        "siliconflow": OpenAILLMAdapter(),  # SiliconFlow is OpenAI-compatible
     }
 
     @classmethod
@@ -71,6 +71,7 @@ class EmbeddingFactory:
 
     _adapters = {
         "openai": OpenAIEmbeddingAdapter(),
+        "siliconflow": OpenAIEmbeddingAdapter(),  # SiliconFlow is OpenAI-compatible
         "huggingface": SentenceTransformerEmbeddingAdapter(),
     }
 
