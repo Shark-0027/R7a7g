@@ -18,7 +18,7 @@ async def ask_question(
     question: str,
     top_k: int = 5,
     llm_id: str = "gpt-4o-mini",
-    prompt_template: str | None = None,
+    prompt_id: str | None = None,
     db: Session = Depends(get_db),
     _: None = Depends(verify_api_key),
 ):
@@ -32,7 +32,7 @@ async def ask_question(
             question=question,
             top_k=top_k,
             llm_id=llm_id,
-            prompt_template=prompt_template,
+            prompt_id=prompt_id,
         ):
             if "token" in chunk:
                 yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"

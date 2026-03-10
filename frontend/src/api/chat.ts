@@ -10,10 +10,15 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   sources?: {
-    doc_id: string;
-    doc_name: string;
-    chunk_text: string;
-    score: number;
+    index: number;
+    content: string;
+    metadata: {
+      source?: string;
+      doc_id?: string;
+      kb_id?: string;
+      [key: string]: unknown;
+    };
+    similarity: number;
   }[];
 }
 
@@ -39,7 +44,7 @@ export const chatApi = {
       llm_id,
     });
     if (prompt_id) {
-      queryParams.append('prompt_template', prompt_id);
+      queryParams.append('prompt_id', prompt_id);
     }
 
     return new Promise((resolve, reject) => {

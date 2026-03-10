@@ -1,0 +1,58 @@
+services:
+  # Optional: Ollama service for local LLM and embedding models
+  # Uncomment to enable local models
+  # ollama:
+  #   image: ollama/ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: r7a7g-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/app/data
+    env_file:
+      - .env
+    environment:
+      - CHROMA_PERSIST_DIR=/app/data/vectors
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - r7a7g-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: r7a7g-frontend
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_URL=/api
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - r7a7g-network
+
+networks:
+  r7a7g-network:
+    driver: bridge
+
+volumes:
+  chroma_data:
+    name: r7a7g-chroma-data
+  # ollama_data:

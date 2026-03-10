@@ -1,4 +1,5 @@
 from typing import AsyncGenerator, Dict, Any, List
+import json
 
 from database import SessionLocal
 from core.factory import LLMFactory, EmbeddingFactory
@@ -20,7 +21,7 @@ class RAGPipelineService:
         question: str,
         top_k: int = 5,
         llm_id: str = "gpt-4o-mini",
-        prompt_template: str | None = None,
+        prompt_id: str | None = None,
     ) -> AsyncGenerator[Dict[str, Any], None]:
         """
         Query the RAG pipeline and stream responses.
@@ -30,7 +31,7 @@ class RAGPipelineService:
             question: User question
             top_k: Number of similar documents to retrieve
             llm_id: LLM model ID
-            prompt_template: Optional prompt template
+            prompt_id: Optional prompt template ID
 
         Yields:
             Dict with either "token" or "done" + "sources"
@@ -43,10 +44,19 @@ class RAGPipelineService:
             kb = sqlite_repo.get_kb(kb_id)
             top_k = top_k or kb.default_top_k
 
+            # Get embedding API key from knowledge base config
+            embedding_api_key = settings.OPENAI_API_KEY
+            if kb.embedding_config:
+                try:
+                    embedding_config = json.loads(kb.embedding_config)
+                    embedding_api_key = embedding_config.get('api_key', settings.OPENAI_API_KEY)
+                except json.JSONDecodeError:
+                    pass
+
             # Get embedding model from knowledge base config
             embedding_model = EmbeddingFactory.create(
                 kb.embedding_model,
-                settings.OPENAI_API_KEY,
+                embedding_api_key,
             )
 
             # Retrieve relevant documents
@@ -68,6 +78,13 @@ class RAGPipelineService:
                 for i, doc in enumerate(documents)
             )
 
+            # Get prompt template if prompt_id is provided
+            prompt_template = None
+            if prompt_id:
+                prompt_obj = sqlite_repo.get_prompt(prompt_id)
+                if prompt_obj:
+                    prompt_template = prompt_obj.template_content
+
             # Build prompt
             if prompt_template:
                 prompt = prompt_template.format(
@@ -84,8 +101,11 @@ Question: {question}
 
 Answer:"""
 
+            # Get LLM API key from system config
+            llm_api_key = settings.OPENAI_API_KEY
+
             # Get LLM
-            llm = LLMFactory.create(llm_id, settings.OPENAI_API_KEY)
+            llm = LLMFactory.create(llm_id, llm_api_key)
 
             # Stream response
             full_response = ""
